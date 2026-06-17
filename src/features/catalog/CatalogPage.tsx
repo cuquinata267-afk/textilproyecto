@@ -1,0 +1,91 @@
+import React, { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { Search, Filter } from 'lucide-react'
+import { catalogService } from './catalogService'
+import { CatalogCard } from './CatalogCard'
+
+export const CatalogPage: React.FC = () => {
+  const [searchTerm, setSearchTerm] = useState('')
+  const [selectedCategory, setSelectedCategory] = useState<string>('ALL')
+
+  const { data: catalog = [], isLoading, error } = useQuery({
+    queryKey: ['catalog'],
+    queryFn: catalogService.getCatalog
+  })
+
+  // Extract unique active categories from the catalog results
+  const categories = Array.from(new Set(catalog.map(g => g.category.name))).sort()
+
+  const filteredCatalog = catalog.filter(garment => {
+    const matchesSearch = 
+      garment.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      garment.category.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      garment.materials.some(m => m.material.name.toLowerCase().includes(searchTerm.toLowerCase()))
+    
+    const matchesCategory = selectedCategory === 'ALL' || garment.category.name === selectedCategory
+
+    return matchesSearch && matchesCategory
+  })
+
+  return (
+    <div className="space-y-8">
+      <div>
+        <h1 className="text-3xl font-extrabold text-brand-darkest tracking-tight">Catálogo de Prendas</h1>
+        <p className="text-brand-dark mt-2 text-lg">Explora nuestra selección de prendas base y materiales personalizables</p>
+      </div>
+
+      <div className="flex flex-col md:flex-row gap-4 items-center justify-between bg-white p-4 rounded-[32px] shadow-sm border border-gray-100">
+        <div className="relative w-full md:max-w-md">
+          <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+          <input
+            type="text"
+            placeholder="Buscar por prenda, material o categoría..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-full pl-12 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-brand-blue/50 focus:border-brand-blue transition-all"
+          />
+        </div>
+
+        <div className="flex items-center space-x-2 w-full md:w-auto">
+          <Filter className="text-brand-dark w-5 h-5 ml-2" />
+          <select
+            value={selectedCategory}
+            onChange={(e) => setSelectedCategory(e.target.value)}
+            className="w-full md:w-auto px-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-brand-darkest font-medium focus:outline-none focus:ring-2 focus:ring-brand-blue/50"
+          >
+            <option value="ALL">Todas las Categorías</option>
+            {categories.map(cat => (
+              <option key={cat} value={cat}>{cat}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {isLoading ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {[1, 2, 3, 4, 5, 6, 7, 8].map(i => (
+            <div key={i} className="bg-white rounded-[32px] h-96 animate-pulse shadow-sm border border-gray-100" />
+          ))}
+        </div>
+      ) : error ? (
+        <div className="p-12 text-center bg-red-50 rounded-[32px] text-red-600 font-medium">
+          Error al cargar el catálogo. Por favor, intenta nuevamente más tarde.
+        </div>
+      ) : filteredCatalog.length === 0 ? (
+        <div className="p-16 text-center bg-white rounded-[32px] shadow-sm border border-gray-100">
+          <div className="w-20 h-20 bg-brand-lightest rounded-full flex items-center justify-center mx-auto mb-4">
+            <Search className="w-10 h-10 text-brand-blue" />
+          </div>
+          <h3 className="text-xl font-bold text-brand-darkest mb-2">No se encontraron prendas</h3>
+          <p className="text-brand-dark">No hay resultados para los filtros seleccionados.</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {filteredCatalog.map(garment => (
+            <CatalogCard key={garment.id} garment={garment} />
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}

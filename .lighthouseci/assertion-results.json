@@ -1,0 +1,16 @@
+[
+  {
+    "name": "minScore",
+    "expected": 0.7,
+    "actual": 0.4,
+    "values": [
+      0.4
+    ],
+    "operator": ">=",
+    "passed": false,
+    "auditProperty": "performance",
+    "auditId": "categories",
+    "level": "warn",
+    "url": "http://localhost:5174/login"
+  }
+]
