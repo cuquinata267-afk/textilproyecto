@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { Layout } from '@/shared/components/Layout'
+import { PublicLayout } from '@/shared/components/PublicLayout'
 import { ProtectedRoute } from '@/shared/components/ProtectedRoute'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { RegisterPage } from '@/features/auth/RegisterPage'
@@ -8,12 +9,33 @@ import { UsersPage } from '@/features/users/UsersPage'
 import { ProfilePage } from '@/features/profile/ProfilePage'
 import { SettingsPage } from '@/features/settings/SettingsPage'
 import { ErrorPage } from '@/shared/components/ErrorPage'
+import { LandingPage } from '@/features/landing/LandingPage'
 import { CatalogPage } from '@/features/catalog/CatalogPage'
+import { CatalogDetailPage } from '@/features/catalog/CatalogDetailPage'
 import { CategoriesPage } from '@/features/categories/CategoriesPage'
 import { MaterialsPage } from '@/features/materials/MaterialsPage'
 import { GarmentsPage } from '@/features/garments/GarmentsPage'
 
 export const router = createBrowserRouter([
+  {
+    path: '/',
+    element: <LandingPage />,
+    errorElement: <ErrorPage />,
+  },
+  {
+    element: <PublicLayout />,
+    errorElement: <ErrorPage />,
+    children: [
+      {
+        path: '/catalog',
+        element: <CatalogPage />,
+      },
+      {
+        path: '/catalog/:id',
+        element: <CatalogDetailPage />,
+      }
+    ]
+  },
   {
     path: '/login',
     element: <LoginPage />,
@@ -38,14 +60,6 @@ export const router = createBrowserRouter([
         element: <Layout />,
         errorElement: <ErrorPage />,
         children: [
-          {
-            index: true,
-            element: <Navigate to="/catalog" replace />, // Default redirect to catalog now
-          },
-          {
-            path: 'catalog',
-            element: <CatalogPage />,
-          },
           {
             path: 'profile',
             element: <ProfilePage />,

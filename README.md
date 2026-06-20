@@ -56,23 +56,28 @@ Dado que algunas funciones no están disponibles en la versión gratuita de Supa
 6. Gestión Administrativa:
    Una vez que hay un `superadmin`, este puede ver todos los registros y asignar los roles adecuados (`admin`, `sales`, `designer`, `production`) y también puede activar o desactivar perfiles. Un perfil desactivado será expulsado del sistema al instante.
 
-## Fase 2: Módulo de Catálogo y Materiales
+## Fase 2.5: Landing Page y Catálogo Visual (Cliente)
 
-El módulo de catálogo implementa la gestión de inventario y personalización:
+Para mejorar la experiencia pública y de clientes, se ha renovado la sección orientada al consumidor:
 
-1. **Jerarquía de Entidades:**
-   - **Categorías**: Agrupación superior (Ej: Camisetas, Sudaderas).
-   - **Materiales**: Materias primas con costo extra opcional, descripción, y cuidados.
-   - **Prendas**: Modelos base de productos, vinculados a una categoría.
-   - **Garment_Materials**: Una prenda soporta N materiales, donde **solo uno** puede ser asignado como "Principal" (Default).
+1. **Rutas Clave:**
+   - **`/` (Landing Page)**: Una página 100% pública y rápida. Muestra la propuesta de valor, cómo funciona TextilFlow y ofrece accesos directos ("Ver catálogo", "Iniciar sesión", "Crear cuenta"). Incluye una previsualización de catálogo con fines de demostración que no requiere consultas al servidor.
+   - **`/catalog` (Catálogo de Clientes)**: Requiere autenticación. Rediseñada como una galería de e-commerce limpia. Permite buscar por nombre y filtrar por categoría activa. Solo se muestran prendas activas.
+   - **`/catalog/:id` (Detalle de Prenda)**: Requiere autenticación. Vista detallada de la prenda. Muestra tallas, paleta de colores base, y las descripciones largas e información de cuidado de cada material disponible.
 
-2. **Control de Acceso (Catálogo):**
-   - **`/catalog`**: Solo usuarios autenticados. Todos los roles (incluyendo clientes) pueden explorar el catálogo, ver precios y revisar las descripciones de los materiales. Esta vista es estricta de "Solo Lectura" y filtra de forma segura ocultando cualquier categoría, material o prenda que esté inactiva.
-   - **`/admin/categories`, `/admin/materials`, `/admin/garments`**: Rutas protegidas únicamente para `superadmin` y `admin`.
-
-3. **Borrado Lógico:**
+2. **Borrado Lógico y Seguridad:**
    - La plataforma **no elimina** registros físicos en la base de datos para no romper historiales (por ejemplo, futuros pedidos vinculados a una prenda descontinuada). 
    - Se utiliza el estado `is_active` en su lugar. Las entidades inactivas se ocultan instantáneamente de la vista del cliente.
+   - `/admin/categories`, `/admin/materials`, `/admin/garments`: Rutas protegidas únicamente para roles administrativos.
+
+3. **Botón "Hacer pedido":**
+   - Visible en `/catalog/:id`. Actualmente se encuentra *preparado visualmente*, mostrando una modal informativa. La lógica completa de órdenes de producción será implementada en la próxima fase.
+
+4. **Cómo Probar el Catálogo:**
+   - Navega a `/` sin iniciar sesión.
+   - Inicia sesión y ve a `/catalog`.
+   - Verifica que las prendas desactivadas en el panel de administrador desaparezcan en tiempo real de la vista del cliente.
+   - Ejecuta `npm run test:unit` para validar la lógica del Catálogo y colores.
 
 ## Pruebas automatizadas
 

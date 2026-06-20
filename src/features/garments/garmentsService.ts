@@ -29,7 +29,7 @@ export const garmentsService = {
     const filePath = `models/${fileName}`
 
     const { error: uploadError } = await supabase.storage
-      .from('garment-models')
+      .from('garments')
       .upload(filePath, file)
 
     if (uploadError) {
@@ -37,7 +37,7 @@ export const garmentsService = {
     }
 
     const { data } = supabase.storage
-      .from('garment-models')
+      .from('garments')
       .getPublicUrl(filePath)
 
     return data.publicUrl
@@ -100,12 +100,10 @@ export const garmentsService = {
 
     console.log("Updating garment:", { id, payload });
 
-    const { error: garmentError, data: updatedGarment } = await supabase
+    const { error: garmentError } = await supabase
       .from('garments')
       .update(payload)
       .eq('id', id)
-      .select('*')
-      .single()
 
     if (garmentError) {
       console.error("Supabase updateGarment error:", {
@@ -143,6 +141,6 @@ export const garmentsService = {
       }
     }
 
-    return updatedGarment as Garment
+    return { id, ...payload } as unknown as Garment
   }
 }

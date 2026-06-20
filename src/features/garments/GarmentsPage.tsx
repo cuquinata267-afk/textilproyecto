@@ -4,7 +4,6 @@ import { Plus, Search, Edit2 } from 'lucide-react'
 import { garmentsService } from './garmentsService'
 import { categoriesService } from '../categories/categoriesService'
 import { materialsService } from '../materials/materialsService'
-import { sizesService } from '../sizes/sizesService'
 import { GarmentForm } from './GarmentForm'
 import type { Garment, GarmentMaterial } from './types'
 import type { GarmentFormData } from './garmentSchemas'
@@ -43,11 +42,6 @@ export const GarmentsPage: React.FC = () => {
   const { data: materials = [] } = useQuery({
     queryKey: ['materials'],
     queryFn: materialsService.getMaterials
-  })
-
-  const { data: sizes = [] } = useQuery({
-    queryKey: ['sizes'],
-    queryFn: sizesService.getSizes
   })
 
   const createMutation = useMutation({
@@ -129,7 +123,9 @@ export const GarmentsPage: React.FC = () => {
       }
     } catch (err: any) {
       setIsUploading(false)
-      setFormError(err.message || 'Error durante el guardado.')
+      const errorMsg = err.message || 'Error durante el guardado.'
+      setFormError(errorMsg)
+      throw new Error(errorMsg)
     }
   }
 
@@ -268,7 +264,6 @@ export const GarmentsPage: React.FC = () => {
                 initialMaterials={editingMaterials}
                 categories={categories}
                 materials={materials}
-                sizes={sizes}
                 onSubmit={handleSubmit}
                 onCancel={handleCloseModal}
                 isSubmitting={isSubmitting}

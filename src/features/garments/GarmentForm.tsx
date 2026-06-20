@@ -10,14 +10,12 @@ import { garmentFormSchema, type GarmentFormData } from './garmentSchemas'
 import type { Garment, GarmentMaterial } from './types'
 import type { Category } from '../categories/types'
 import type { Material } from '../materials/types'
-import type { Size } from '../sizes/types'
 
 interface GarmentFormProps {
   initialData?: Garment | null
   initialMaterials?: GarmentMaterial[]
   categories: Category[]
   materials: Material[]
-  sizes: Size[]
   onSubmit: (data: GarmentFormData) => Promise<void>
   onCancel: () => void
   isSubmitting?: boolean
@@ -28,7 +26,6 @@ export const GarmentForm: React.FC<GarmentFormProps> = ({
   initialMaterials = [],
   categories,
   materials,
-  sizes,
   onSubmit,
   onCancel,
   isSubmitting = false
@@ -177,7 +174,6 @@ export const GarmentForm: React.FC<GarmentFormProps> = ({
           render={({ field }) => (
             <SizeInputList
               sizes={field.value}
-              availableSizes={sizes}
               onChange={field.onChange}
               error={errors.available_sizes?.message}
               disabled={isSubmitting}
