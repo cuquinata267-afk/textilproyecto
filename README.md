@@ -79,33 +79,54 @@ Para mejorar la experiencia pública y de clientes, se ha renovado la sección o
    - Verifica que las prendas desactivadas en el panel de administrador desaparezcan en tiempo real de la vista del cliente.
    - Ejecuta `npm run test:unit` para validar la lógica del Catálogo y colores.
 
-## Pruebas automatizadas
+## Pruebas automatizadas sin E2E
 
-El proyecto incluye una suite exhaustiva de pruebas automáticas para garantizar la estabilidad del software.
+El proyecto incluye una suite exhaustiva de pruebas automáticas para garantizar la estabilidad del software utilizando Vitest y React Testing Library.
 
-### Herramientas Usadas
-- **Vitest:** Para pruebas unitarias rápidas. Se prefiere Vitest sobre `jest` o `pytest` debido a su integración nativa y ultrarrápida con el ecosistema de **Vite**.
-- **React Testing Library:** Para validar el renderizado y la lógica visual de los componentes en un DOM virtual (`jsdom`).
-- **Playwright:** Para pruebas funcionales de extremo a extremo (E2E), interactuando con navegadores reales (Chromium, Firefox, WebKit).
-- **Lighthouse CI:** Para medir el rendimiento, mejores prácticas y la accesibilidad.
+* **Se usan Vitest, React Testing Library, jest-axe y coverage.**
+* **No se implementan pruebas E2E en esta fase.** (Playwright queda reservado para futuras fases).
+* **Unitarias:** validan funciones, schemas y lógica aislada sin dependencias externas.
+* **Integración:** valida formularios y componentes usando mocks (como `supabaseMock`).
+* **No funcionales:** validan accesibilidad (axe), UI y estabilidad básica.
+* **No se usa Supabase real.** Todas las llamadas a base de datos están simuladas localmente.
 
-### Ejecución de las Pruebas
+### Comandos de Pruebas
 
-| Tipo de prueba | Herramienta | Comando | Resultado visible |
+| Tipo | Herramienta | Comando | Resultado |
 | :--- | :--- | :--- | :--- |
-| Unitarias e Integración | Vitest | `npm run test:unit` | Resultado en terminal |
-| Cobertura | Vitest Coverage | `npm run test:coverage` | Reporte visual en `coverage/index.html` |
-| E2E / Funcionales | Playwright | `npm run test:e2e` | Reporte visual en `playwright-report/` |
-| No funcionales | Lighthouse CI | `npm run test:lhci` | Archivos generados en `.lighthouseci/` |
+| Unitarias | Vitest | `npm run test:unit` | Terminal |
+| Integración | Vitest + RTL | `npm run test:integration` | Terminal |
+| No funcionales | Vitest + jest-axe | `npm run test:nonfunctional` | Terminal |
+| Cobertura | Vitest Coverage | `npm run test:coverage` | `coverage/index.html` |
+| Todas | Scripts npm | `npm run test:all` | Terminal |
 
-**Comandos adicionales de E2E:**
-- Ejecutar pruebas con interfaz visual: `npm run test:e2e:ui`
-- Ver el último reporte de E2E explícitamente: `npm run test:e2e:report`
+Para ejecutar todas las pruebas a la vez y asegurar el funcionamiento sin E2E, simplemente ejecuta:
+```bash
+npm run test:all
+```
 
-### Configuración para Pruebas E2E
-Las pruebas E2E validan rutas, seguridad y procesos conectándose de manera realista. **Requieren variables de entorno** con usuarios de prueba válidos:
-- `E2E_SUPERADMIN_EMAIL` y `E2E_SUPERADMIN_PASSWORD` (Un perfil configurado con rol `superadmin`)
-- `E2E_CLIENT_EMAIL` y `E2E_CLIENT_PASSWORD` (Un perfil configurado con rol `client`)
+## Fase 3: Pricing, Facturación y Reportes
 
-Consulta `tests/e2e/README.md` para detalles específicos sobre cómo provisionar estos usuarios de prueba.
-"# textilproyecto" 
+Esta fase añade lógica robusta de cálculo de precios, descuentos por volumen, generación de recibos/proformas, configuración de la empresa y reportes gerenciales.
+
+### Actualización de la Base de Datos (Importante)
+Las nuevas tablas y columnas requeridas para esta fase **no se crean automáticamente**. Debes aplicar manualmente el archivo de migración en la base de datos:
+
+1. Ve a la consola de Supabase > SQL Editor.
+2. Abre o copia el contenido del archivo `phase_pricing_migration.sql` ubicado en la raíz del proyecto.
+3. Haz clic en "Run" para aplicar los cambios a las tablas `orders`, `order_items`, y crear las tablas `discount_tiers`, `billing_settings` y `order_documents` con sus respectivas políticas de seguridad (RLS).
+
+### Características Principales:
+- **Lógica de Precios Avanzada**: El precio base se toma de la prenda, sumando el costo extra del material.
+- **Descuentos por Volumen**: La cantidad de prendas aplica automáticamente a escalas de descuentos preconfiguradas.
+- **Configuración de Facturación**: Permite configurar el nombre, NIT, dirección, etc. para la empresa.
+- **Recibos y Proformas**: Genera documentos imprimibles de los pedidos. **Importante:** Estos documentos llevan la advertencia *"Documento no válido como factura fiscal. Prototipo académico."* ya que el sistema no está integrado actualmente con el SIAT.
+- **Reportes Administrativos**: Incluye dashboards sobre ventas, descuentos e impuestos generados.
+
+### Rutas Añadidas:
+- `/admin/discounts`: Gestión de escalas de descuento por volumen.
+- `/admin/billing-settings`: Configuración de datos de la empresa.
+- `/admin/reports`: Reportes de ventas y desempeño.
+- `/orders/:id/receipt`: Vista imprimible del recibo para un pedido específico.
+
+"# textilproyecto"

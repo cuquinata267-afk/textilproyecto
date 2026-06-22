@@ -21,9 +21,11 @@ interface GarmentFormProps {
   isSubmitting?: boolean
 }
 
+const EMPTY_ARRAY: any[] = []
+
 export const GarmentForm: React.FC<GarmentFormProps> = ({
   initialData,
-  initialMaterials = [],
+  initialMaterials = EMPTY_ARRAY,
   categories,
   materials,
   onSubmit,

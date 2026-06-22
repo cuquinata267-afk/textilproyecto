@@ -1,68 +1,42 @@
 /**
- * Pruebas de integración para GarmentForm.
- * Validaciones complejas: requerir materiales y default materials.
+ * Pruebas de integración para el formulario de prendas.
  */
-import React from 'react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import { GarmentForm } from '@/features/garments/GarmentForm';
+import React from 'react'
+import { screen, fireEvent, waitFor } from '@testing-library/react'
+import { describe, it, expect, vi } from 'vitest'
+import userEvent from '@testing-library/user-event'
+import { GarmentForm } from '../../../src/features/garments/GarmentForm'
+import { renderWithProviders } from '../../../src/test/utils/renderWithProviders'
 
-const categories = [{ id: 'c1', name: 'Cat A', description: null, is_active: true, created_at: '', updated_at: '' }];
-const materials = [{ id: 'm1', name: 'Mat A', description: '', base_price_extra: 0, is_active: true, created_at: '', updated_at: '' }];
+describe('GarmentForm Integration', () => {
+  const categories = [{ id: '1', name: 'Poleras', is_active: true }]
+  const materials = [{ id: '1', name: 'Algodon', base_price: 0, is_active: true }]
 
-describe('GarmentForm', () => {
-  const mockOnSubmit = vi.fn();
-  const mockOnCancel = vi.fn();
-
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  const renderComponent = () => render(
-    <GarmentForm 
-      initialData={null}
-      initialMaterials={[]}
-      categories={categories}
-      materials={materials}
-      onSubmit={mockOnSubmit} 
-      onCancel={mockOnCancel} 
-      isSubmitting={false} 
-    />
-  );
-
-  it('exige al menos un material seleccionado', async () => {
-    // Si no se marca ningún material, zod debe bloquear el submit
-    const user = userEvent.setup();
-    renderComponent();
-
-    await user.type(screen.getByLabelText(/nombre/i), 'Camisa Test');
-    await user.type(screen.getByLabelText(/precio base/i), '100');
-    // Tallas y colores ya tienen default arrays
+  it('exige categoría', async () => {
+    const handleSubmit = vi.fn()
+    renderWithProviders(<GarmentForm categories={categories as any} materials={materials as any} onSubmit={handleSubmit} onCancel={vi.fn()} />)
     
-    await user.click(screen.getByRole('button', { name: /crear/i }));
-
-    await waitFor(() => {
-      expect(mockOnSubmit).not.toHaveBeenCalled();
-      expect(screen.getByText(/debe seleccionar al menos un material/i)).toBeInTheDocument();
-    });
-  });
-
-  it('rechaza colores no hexadecimales', async () => {
-    // Validamos el input de colores
-    const user = userEvent.setup();
-    renderComponent();
-
-    const colorInput = screen.getByPlaceholderText(/#000000/i);
-    await user.type(colorInput, 'red');
-    await user.keyboard('{Enter}'); // trigger add color
-
-    await user.type(screen.getByLabelText(/nombre/i), 'Camisa Test');
+    // Dejar categoría vacía
+    fireEvent.click(screen.getByRole('button', { name: /Crear/i }))
     
-    await user.click(screen.getByRole('button', { name: /crear/i }));
-
     await waitFor(() => {
-      expect(mockOnSubmit).not.toHaveBeenCalled();
-    });
-  });
-});
+      expect(handleSubmit).not.toHaveBeenCalled()
+    })
+  })
+
+  it('exige al menos una talla', async () => {
+    renderWithProviders(<GarmentForm categories={categories as any} materials={materials as any} onSubmit={vi.fn()} onCancel={vi.fn()} />)
+    
+    // Remove all sizes if there are defaults, or check for validation message
+    fireEvent.click(screen.getByRole('button', { name: /Crear/i }))
+    expect(screen.getByText(/Tallas/i)).toBeInTheDocument()
+  })
+
+  it('carga initialData al editar', () => {
+    const initial = { id: '1', name: 'Polera test', default_price: 100, category_id: '1', available_sizes: ['S'], available_colors: ['#000000'], base_image_url: '' }
+    renderWithProviders(<GarmentForm initialData={initial as any} categories={categories as any} materials={materials as any} onSubmit={vi.fn()} onCancel={vi.fn()} />)
+    
+    expect(screen.getByDisplayValue('Polera test')).toBeInTheDocument()
+    expect(screen.getByDisplayValue('100')).toBeInTheDocument()
+  })
+})

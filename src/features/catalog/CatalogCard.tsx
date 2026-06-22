@@ -5,6 +5,8 @@ import type { CatalogGarment } from './types'
 import { ColorSwatches } from './ColorSwatches'
 import { SizeBadges } from './SizeBadges'
 
+import { GarmentImagePreview } from '@/shared/components/GarmentImagePreview'
+
 interface CatalogCardProps {
   garment: CatalogGarment
 }
@@ -12,18 +14,12 @@ interface CatalogCardProps {
 export const CatalogCard: React.FC<CatalogCardProps> = ({ garment }) => {
   return (
     <div className="bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 group border border-gray-100 flex flex-col">
-      <div className="relative aspect-[4/5] bg-gray-50 overflow-hidden flex-shrink-0">
-        {garment.base_image_url ? (
-          <img 
-            src={garment.base_image_url} 
-            alt={garment.name} 
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-          />
-        ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center text-gray-400 bg-brand-lightest">
-            <span className="text-sm font-bold">Sin Imagen</span>
-          </div>
-        )}
+      <div className="relative overflow-hidden flex-shrink-0">
+        <GarmentImagePreview
+          imageUrl={garment.base_image_url}
+          alt={garment.name}
+          mode="card"
+        />
         
         <button className="absolute top-4 right-4 w-10 h-10 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-white transition-colors shadow-sm">
           <Heart className="w-5 h-5" />
@@ -50,12 +46,20 @@ export const CatalogCard: React.FC<CatalogCardProps> = ({ garment }) => {
             </div>
           </div>
           
-          <Link
-            to={`/catalog/${garment.id}`}
-            className="block w-full text-center py-2.5 rounded-xl bg-brand-lightest text-brand-darkest font-bold text-sm border border-gray-200 hover:bg-brand-darkest hover:text-white transition-colors"
-          >
-            Ver detalle
-          </Link>
+          <div className="flex gap-2">
+            <Link
+              to={`/catalog/${garment.id}`}
+              className="flex-1 text-center py-2.5 rounded-xl bg-brand-lightest text-brand-darkest font-bold text-sm border border-gray-200 hover:bg-gray-100 transition-colors"
+            >
+              Ver detalle
+            </Link>
+            <Link
+              to={`/orders/new?garmentId=${garment.id}`}
+              className="flex-1 text-center py-2.5 rounded-xl bg-brand-darkest text-white font-bold text-sm hover:bg-black transition-colors shadow-md hover:-translate-y-0.5"
+            >
+              Hacer pedido
+            </Link>
+          </div>
         </div>
       </div>
     </div>

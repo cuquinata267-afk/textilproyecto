@@ -1,67 +1,51 @@
 /**
- * Pruebas de integración para CategoryForm.
- * Verifica validaciones, estados de carga y manejo de callbacks.
+ * Pruebas de integración para el formulario de categorías.
  */
-import React from 'react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import { CategoryForm } from '@/features/categories/CategoryForm';
+import React from 'react'
+import { screen, fireEvent, waitFor } from '@testing-library/react'
+import { describe, it, expect, vi } from 'vitest'
+import userEvent from '@testing-library/user-event'
+import { CategoryForm } from '../../../src/features/categories/CategoryForm'
+import { renderWithProviders } from '../../../src/test/utils/renderWithProviders'
 
-describe('CategoryForm', () => {
-  const mockOnSubmit = vi.fn();
-  const mockOnCancel = vi.fn();
-
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  const renderComponent = (initialData = null, isSubmitting = false) => render(
-    <CategoryForm 
-      initialData={initialData} 
-      onSubmit={mockOnSubmit} 
-      onCancel={mockOnCancel} 
-      isSubmitting={isSubmitting} 
-    />
-  );
-
-  it('crea categoría con name, description e is_active', async () => {
-    // Debe permitir crear una categoría con todos los campos requeridos
-    const user = userEvent.setup();
-    renderComponent();
-
-    await user.type(screen.getByLabelText(/nombre de la categoría/i), 'Nueva Categoría');
-    await user.type(screen.getByLabelText(/descripción/i), 'Descripción de prueba');
+describe('CategoryForm Integration', () => {
+  it('carga initialData en edición', () => {
+    const initialData = { id: '1', name: 'Poleras', description: 'Ropa' }
+    renderWithProviders(
+      <CategoryForm initialData={initialData} onSubmit={vi.fn()} onCancel={vi.fn()} />
+    )
     
-    await user.click(screen.getByRole('button', { name: /crear/i }));
+    expect(screen.getByDisplayValue('Poleras')).toBeInTheDocument()
+    expect(screen.getByDisplayValue('Ropa')).toBeInTheDocument()
+  })
+
+  it('llama onSubmit con datos válidos', async () => {
+    const handleSubmit = vi.fn()
+    renderWithProviders(
+      <CategoryForm onSubmit={handleSubmit} onCancel={vi.fn()} />
+    )
+    
+    await userEvent.type(screen.getByLabelText(/Nombre de Categoría \*/i), 'Gorras')
+    fireEvent.click(screen.getByRole('button', { name: /Crear/i }))
 
     await waitFor(() => {
-      expect(mockOnSubmit).toHaveBeenCalledWith({
-        name: 'Nueva Categoría',
-        description: 'Descripción de prueba',
-        is_active: true
-      });
-    });
-  });
+      expect(handleSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ name: 'Gorras' }),
+        expect.anything()
+      )
+    })
+  })
 
-  it('carga initialData en modo edición', () => {
-    // Si se le pasa data inicial, debe prellenar los campos
-    const initialData = { id: '1', name: 'Cat Test', description: 'Desc test', is_active: false, created_at: '', updated_at: '' };
-    renderComponent(initialData as any);
+  it('Botón Cancelar llama onCancel y no hace submit', () => {
+    const handleCancel = vi.fn()
+    const handleSubmit = vi.fn()
     
-    expect(screen.getByDisplayValue('Cat Test')).toBeInTheDocument();
-    expect(screen.getByDisplayValue('Desc test')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /actualizar/i })).toBeInTheDocument();
-  });
-
-  it('botón Cancelar no envía submit y llama onCancel', async () => {
-    // Al cancelar, simplemente debe notificar al padre para cerrar el modal
-    const user = userEvent.setup();
-    renderComponent();
-
-    await user.click(screen.getByRole('button', { name: /cancelar/i }));
-
-    expect(mockOnCancel).toHaveBeenCalled();
-    expect(mockOnSubmit).not.toHaveBeenCalled();
-  });
-});
+    renderWithProviders(
+      <CategoryForm onSubmit={handleSubmit} onCancel={handleCancel} />
+    )
+    
+    fireEvent.click(screen.getByRole('button', { name: /Cancelar/i }))
+    expect(handleCancel).toHaveBeenCalled()
+    expect(handleSubmit).not.toHaveBeenCalled()
+  })
+})

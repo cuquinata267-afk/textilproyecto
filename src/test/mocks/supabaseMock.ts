@@ -1,17 +1,16 @@
-import { vi } from 'vitest';
+import { vi } from 'vitest'
 
-/**
- * Mock reutilizable para Supabase en pruebas unitarias e integración.
- * Simula las funciones principales de autenticación y base de datos sin conectarse al backend real.
- */
+// Mock de base de datos controlable desde cada test
 export const supabaseMock = {
   auth: {
-    signInWithPassword: vi.fn(),
-    signUp: vi.fn(),
-    signOut: vi.fn(),
-    getSession: vi.fn(),
-    getUser: vi.fn(),
-    onAuthStateChange: vi.fn(() => ({ data: { subscription: { unsubscribe: vi.fn() } } })),
+    getSession: vi.fn().mockResolvedValue({ data: { session: null }, error: null }),
+    getUser: vi.fn().mockResolvedValue({ data: { user: null }, error: null }),
+    signInWithPassword: vi.fn().mockResolvedValue({ data: { user: {}, session: {} }, error: null }),
+    signUp: vi.fn().mockResolvedValue({ data: { user: {} }, error: null }),
+    signOut: vi.fn().mockResolvedValue({ error: null }),
+    onAuthStateChange: vi.fn().mockReturnValue({
+      data: { subscription: { unsubscribe: vi.fn() } }
+    }),
   },
   from: vi.fn(() => ({
     select: vi.fn().mockReturnThis(),
@@ -20,12 +19,18 @@ export const supabaseMock = {
     delete: vi.fn().mockReturnThis(),
     eq: vi.fn().mockReturnThis(),
     single: vi.fn().mockReturnThis(),
+    maybeSingle: vi.fn().mockReturnThis(),
     order: vi.fn().mockReturnThis(),
+    limit: vi.fn().mockReturnThis(),
+    then: vi.fn((resolve) => resolve({ data: [], error: null }))
   })),
   storage: {
     from: vi.fn(() => ({
-      upload: vi.fn(),
-      getPublicUrl: vi.fn(),
-    })),
-  },
-};
+      upload: vi.fn().mockResolvedValue({ data: { path: 'mock-path' }, error: null }),
+      getPublicUrl: vi.fn().mockReturnValue({ data: { publicUrl: 'mock-url' } }),
+    }))
+  }
+}
+
+// Para usar el mock en las pruebas, el cliente debe estar mockeado.
+// En los tests de integración, se debe hacer vi.mock('@/lib/supabase', () => ({ supabase: supabaseMock }))

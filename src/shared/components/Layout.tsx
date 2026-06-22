@@ -1,7 +1,7 @@
 import React from 'react'
 import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '@/features/auth/useAuth'
-import { LogOut, Users, User, LayoutDashboard, Settings, BookOpen, Tags, Layers, Shirt } from 'lucide-react'
+import { LogOut, Users, User, LayoutDashboard, Settings, BookOpen, Tags, Layers, Shirt, PackageSearch, BarChart3, Percent, FileText } from 'lucide-react'
 
 export const Layout: React.FC = () => {
   const { profile, signOut } = useAuth()
@@ -16,9 +16,13 @@ export const Layout: React.FC = () => {
   const navItems = [
     { name: 'Catálogo', path: '/catalog', icon: BookOpen, roles: ['superadmin', 'admin', 'sales', 'designer', 'production', 'client'] },
     { name: 'Panel', path: '/dashboard', icon: LayoutDashboard, roles: ['superadmin', 'admin', 'sales', 'designer', 'production', 'client'] },
+    { name: 'Pedidos', path: '/orders', icon: PackageSearch, roles: ['superadmin', 'admin', 'sales', 'designer', 'production', 'client'] },
+    { name: 'Reportes', path: '/admin/reports', icon: BarChart3, roles: ['superadmin', 'admin'] },
     { name: 'Categorías', path: '/admin/categories', icon: Tags, roles: ['superadmin', 'admin'] },
     { name: 'Materiales', path: '/admin/materials', icon: Layers, roles: ['superadmin', 'admin'] },
     { name: 'Prendas', path: '/admin/garments', icon: Shirt, roles: ['superadmin', 'admin'] },
+    { name: 'Descuentos', path: '/admin/discounts', icon: Percent, roles: ['superadmin', 'admin'] },
+    { name: 'Facturación', path: '/admin/billing-settings', icon: FileText, roles: ['superadmin', 'admin'] },
     { name: 'Usuarios', path: '/admin/users', icon: Users, roles: ['superadmin'] },
     { name: 'Mi Perfil', path: '/profile', icon: User, roles: ['superadmin', 'admin', 'sales', 'designer', 'production', 'client'] },
     { name: 'Configuración', path: '/settings', icon: Settings, roles: ['superadmin', 'admin', 'sales', 'designer', 'production', 'client'] },

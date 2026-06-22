@@ -15,6 +15,14 @@ import { CatalogDetailPage } from '@/features/catalog/CatalogDetailPage'
 import { CategoriesPage } from '@/features/categories/CategoriesPage'
 import { MaterialsPage } from '@/features/materials/MaterialsPage'
 import { GarmentsPage } from '@/features/garments/GarmentsPage'
+import { DashboardPage } from '@/features/dashboard/DashboardPage'
+import { OrdersPage } from '@/features/orders/OrdersPage'
+import { OrderFormPage } from '@/features/orders/OrderFormPage'
+import { OrderDetailPage } from '@/features/orders/OrderDetailPage'
+import { ReceiptPage } from '@/features/billing/ReceiptPage'
+import { BillingSettingsPage } from '@/features/admin/BillingSettingsPage'
+import { DiscountSettingsPage } from '@/features/admin/DiscountSettingsPage'
+import { ReportsPage } from '@/features/admin/ReportsPage'
 
 export const router = createBrowserRouter([
   {
@@ -61,6 +69,26 @@ export const router = createBrowserRouter([
         errorElement: <ErrorPage />,
         children: [
           {
+            path: 'dashboard',
+            element: <DashboardPage />,
+          },
+          {
+            path: 'orders',
+            element: <OrdersPage />,
+          },
+          {
+            path: 'orders/new',
+            element: <OrderFormPage />,
+          },
+          {
+            path: 'orders/:id',
+            element: <OrderDetailPage />,
+          },
+          {
+            path: 'orders/:id/receipt',
+            element: <ReceiptPage />,
+          },
+          {
             path: 'profile',
             element: <ProfilePage />,
           },
@@ -83,6 +111,18 @@ export const router = createBrowserRouter([
               {
                 path: 'garments',
                 element: <GarmentsPage />,
+              },
+              {
+                path: 'billing-settings',
+                element: <BillingSettingsPage />,
+              },
+              {
+                path: 'discounts',
+                element: <DiscountSettingsPage />,
+              },
+              {
+                path: 'reports',
+                element: <ReportsPage />,
               }
             ]
           },

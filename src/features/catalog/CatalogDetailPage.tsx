@@ -7,6 +7,8 @@ import { ColorSwatches } from './ColorSwatches'
 import { SizeBadges } from './SizeBadges'
 import { MaterialInfoCard } from './MaterialInfoCard'
 
+import { GarmentImagePreview } from '@/shared/components/GarmentImagePreview'
+
 export const CatalogDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>()
   const [showOrderModal, setShowOrderModal] = useState(false)
@@ -54,27 +56,22 @@ export const CatalogDetailPage: React.FC = () => {
         Volver al catálogo
       </Link>
 
-      <div className="bg-white rounded-[32px] overflow-hidden shadow-sm border border-gray-100 flex flex-col md:flex-row">
-        {/* Left: Image */}
-        <div className="w-full md:w-1/2 bg-gray-50 relative min-h-[400px]">
-          {garment.base_image_url ? (
-            <img 
-              src={garment.base_image_url} 
-              alt={garment.name} 
-              className="absolute inset-0 w-full h-full object-cover"
-            />
-          ) : (
-            <div className="absolute inset-0 flex items-center justify-center text-gray-400 bg-brand-lightest">
-              <span className="text-lg font-bold">Sin Imagen</span>
-            </div>
-          )}
-          <button className="absolute top-6 right-6 w-12 h-12 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-white transition-colors shadow-sm z-10">
-            <Heart className="w-6 h-6" />
-          </button>
+      <div className="flex flex-col md:flex-row gap-8 lg:gap-12 items-start">
+        {/* Left: Image Container */}
+        <div className="w-full md:w-1/2 lg:max-w-xl flex-shrink-0">
+          <GarmentImagePreview
+            imageUrl={garment.base_image_url}
+            alt={garment.name}
+            mode="detail"
+          >
+            <button className="absolute top-4 right-4 w-12 h-12 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-white transition-colors shadow-sm z-10 pointer-events-auto">
+              <Heart className="w-6 h-6" />
+            </button>
+          </GarmentImagePreview>
         </div>
 
         {/* Right: Details */}
-        <div className="w-full md:w-1/2 p-8 md:p-12 flex flex-col">
+        <div className="w-full md:w-1/2 flex flex-col bg-white rounded-3xl p-6 sm:p-8 border border-gray-100 shadow-sm flex-1">
           <div className="mb-2">
             <span className="inline-block px-3 py-1 bg-gray-100 text-brand-darkest text-xs font-bold rounded-full uppercase tracking-wider">
               {garment.category.name}
@@ -98,7 +95,7 @@ export const CatalogDetailPage: React.FC = () => {
             </div>
           )}
 
-          <div className="flex gap-12 mb-10">
+          <div className="flex flex-col sm:flex-row gap-8 mb-10">
             <div>
               <ColorSwatches colors={garment.available_colors} />
             </div>
@@ -121,33 +118,16 @@ export const CatalogDetailPage: React.FC = () => {
           </div>
 
           <div className="mt-auto pt-8 border-t border-gray-100">
-            <button
-              onClick={() => setShowOrderModal(true)}
+            <Link
+              to={`/orders/new?garmentId=${garment.id}`}
               className="w-full py-4 rounded-2xl bg-brand-darkest text-white font-bold text-lg hover:bg-black transition-all shadow-md flex items-center justify-center group"
             >
               <ShoppingBag className="w-5 h-5 mr-2 group-hover:scale-110 transition-transform" />
               Hacer pedido
-            </button>
+            </Link>
           </div>
         </div>
       </div>
-
-      {showOrderModal && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl relative animate-in fade-in zoom-in duration-200">
-            <h3 className="text-2xl font-bold text-brand-darkest mb-4">¡Próximamente!</h3>
-            <p className="text-brand-dark mb-8 leading-relaxed">
-              El módulo de pedidos estará disponible en la siguiente fase de TextilFlow. Podrás configurar tu pedido completo y enviarlo a producción directamente desde aquí.
-            </p>
-            <button
-              onClick={() => setShowOrderModal(false)}
-              className="w-full py-3 bg-brand-lightest text-brand-darkest font-bold rounded-xl border border-gray-200 hover:bg-gray-50 transition-colors"
-            >
-              Entendido
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   )
 }

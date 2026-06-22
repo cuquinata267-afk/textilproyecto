@@ -10,6 +10,7 @@ export const garmentFormSchema = z.object({
   default_price: z.coerce.number().min(0, 'El precio debe ser mayor o igual a 0'),
   available_sizes: z.array(z.string().min(1, 'La talla no puede estar vacía'))
     .min(1, 'Debe seleccionar al menos una talla'),
+  available_colors: z.array(z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'Debe ser un color hexadecimal válido')).optional(),
   is_active: z.boolean(),
   
   // Custom virtual field for materials selection
